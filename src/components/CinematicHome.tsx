@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { worlds, type World } from '../data/content';
 import { planets } from '../data/planets';
 import ScrollJourney from './ScrollJourney';
@@ -27,7 +26,6 @@ export default function CinematicHome({ onAbout, active, introPlaying = false }:
   const root = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const origin = useRef<HTMLElement>(null);
   const [mobile, setMobile] = useState(() => matchMedia('(max-width:700px)').matches);
   const [videoFailed, setVideoFailed] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -37,15 +35,6 @@ export default function CinematicHome({ onAbout, active, introPlaying = false }:
     const images = root.current?.querySelectorAll('.chakra-planet img');
     return () => { if (images) gsap.killTweensOf(images); };
   },[]);
-  useEffect(() => {
-    if (!active || !motion) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const context = gsap.context(() => {
-      gsap.fromTo('.origin-interlude picture',{yPercent:-8,filter:'brightness(.55) saturate(.7)'},{yPercent:8,filter:'brightness(1) saturate(1.1)',ease:'none',scrollTrigger:{trigger:origin.current,start:'top bottom',end:'bottom top',scrub:.6}});
-      gsap.fromTo('.origin-interlude>div',{opacity:.2,y:50},{opacity:1,y:0,scrollTrigger:{trigger:origin.current,start:'top 80%',end:'top 25%',scrub:.5}});
-    },origin);
-    return () => context.revert();
-  },[active,motion]);
   useEffect(() => {
     const media = matchMedia('(max-width:700px)');
     const change = () => setMobile(media.matches);
@@ -145,11 +134,12 @@ export default function CinematicHome({ onAbout, active, introPlaying = false }:
       <div className="branch-expansion-content"><p className="cinema-eyebrow">BRANCH {selected.number} · {selected.chakra.toUpperCase()}</p><h2 id="expanded-branch-title">{selected.title}</h2><p>{selected.short}</p><a className="st-primary" href={`#/world/${selected.id}`}>Enter this branch <span>→</span></a></div>
       <button ref={closeControl} className="branch-expansion-close" onClick={close} aria-label="Close expanded branch">×</button>
     </div>,document.body)}
-    <ScrollJourney />
-    <section ref={origin} id="after-journey" tabIndex={-1} className="origin-interlude"><picture><source media="(max-width:700px)" srcSet={cinema.originMobile}/><img src={cinema.originDesktop} alt="StarrX, rooted in a universe of possibility" loading="lazy" /></picture><div><p className="cinema-eyebrow">THE HUMAN AT THE CENTER</p><h2>Many branches.<br /><em>One imagination.</em></h2><button className="st-primary" onClick={onAbout}>Meet Max Starr ↗</button></div></section>
+    <ScrollJourney active={active} />
+    <section id="after-journey" tabIndex={-1} className="origin-interlude"><picture><source media="(max-width:700px)" srcSet={cinema.originMobile}/><img src={cinema.originDesktop} alt="StarrX, rooted in a universe of possibility" loading="lazy" /></picture><div><p className="cinema-eyebrow">THE HUMAN AT THE CENTER</p><h2>Many branches.<br /><em>One imagination.</em></h2><button className="st-primary" onClick={onAbout}>Meet Max Starr ↗</button></div></section>
     <section className="studio-teaser">
-      <img className="studio-teaser-art" src={cinema.sanctuary} alt="StarrX in a luminous sanctuary of roots, water and starlight" loading="lazy" />
+      <img className="studio-teaser-art" src={cinema.sanctuary} alt="Hooded StarrX beside a luminous StarrTree emblem" loading="lazy" width="1536" height="864" />
       <div><p className="cinema-eyebrow">ART & MEDIA × MUSIC & SOUND</p><a href="#/world/art" aria-label="Enter StarrVerse Studios"><img className="studio-wordmark" src={cinema.studioLogo} alt="StarrVerse Studios" loading="lazy" /></a><p>One imagination.<br /><em>Every form of expression.</em></p><a className="st-primary" href="#/world/art">Enter the studio →</a><a className="st-secondary" href="#/world/music">Follow the sound ↗</a></div>
     </section>
+    <div className="rooted-in-light"><img src={cinema.rootedInLight} alt="StarrTree. Rooted in light. AI, music, engineering, design, education and beyond." loading="lazy" width="1536" height="658" /></div>
   </>;
 }
